@@ -100,7 +100,7 @@ def verify_secret_constant_time(secret: str, secret_hash: Optional[str]) -> bool
         return False
 
 
-async def verify_transaction_pin(user: User, pin: Optional[str]) -> None:
+async def   verify_transaction_pin(user: User, pin: Optional[str]) -> None:
     identifier = str(user.id)
     if await is_rate_limited(PIN_RATE_LIMIT, identifier):
         raise HTTPException(

@@ -671,6 +671,7 @@ async def get_direct_rate(
         lr_nominal = _to_float(lr_rate.get("transferAmount"))
         lr_payout = _to_float(lr_rate.get("payoutAmount"))
 
+    # chosen_agent = "TRANSFERKU"
     # 6. Compare and select provider
     if tk_quote is not None and lr_rate is not None:
         if calc_by == "C":

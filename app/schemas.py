@@ -141,6 +141,7 @@ class ExchangeRateItem(BaseModel):
         
 class SendTransactionRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
+    pin: Optional[str] = Field(default=None, alias="pin")
     agent: Optional[str] = Field(default="LIGHTREMIT", alias="agent")
     quote_id: Optional[str] = Field(default=None, alias="quoteId")
     location_name: Optional[str] = Field(default="", alias="locationName")

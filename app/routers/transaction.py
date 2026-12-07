@@ -10,7 +10,7 @@ from app.schemas import (
     SendTransactionResponse,
     SendTransactionResponseSuccess,
 )
-from app.services.apiService import get_current_user
+from app.services.apiService import get_current_user, verify_transaction_pin
 from app.services.transactionServices import send_transaction as process_send_transaction
 
 router = APIRouter()
@@ -23,7 +23,7 @@ async def get_sender_from_db(db: Session, sender_id: int) -> Sender:
     return sender
 
 
-@router.post("/send_transaction", response_model=BaseResponse[SendTransactionResponse])
+@router.post("/send_transaction", response_model=BaseResponse[SendTransactionResponse], tags=["Transaction"])
 async def send_transaction(
     send_transaction_request: SendTransactionRequest,
     current_user: User = Depends(get_current_user),
@@ -32,8 +32,9 @@ async def send_transaction(
     try:
         if not current_user.sender:
             raise HTTPException(status_code=400, detail="No sender profile linked to this account")
+        await verify_transaction_pin(current_user, send_transaction_request.pin)
         sender = await get_sender_from_db(db, current_user.sender.id)
-        print(f"[INFO] Received send_transaction request: {send_transaction_request}")
+        print(f"[INFO] Received send_transaction request: {send_transaction_request.model_dump(exclude={'pin'})}")
 
         raw, agent_used = await process_send_transaction(
             req=send_transaction_request,
